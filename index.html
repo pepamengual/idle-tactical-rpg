@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!-- Replaced by `flutter build web --base-href`, e.g. /my_app/ on GitHub
+       Pages (tool/build_web.ps1 reads it from app.config.json). -->
+  <base href="/idle-tactical-rpg/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Idle Tactical RPG">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1C1733">
+
+  <!-- Added from Safari's Share > Add to Home Screen, the app opens full
+       screen with its own name and icon (docs/WEB_AND_IPHONE.md). -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Idle Tactical RPG">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Idle Tactical RPG</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    /* Dark while the app loads, in both themes: no white flash before the
+       first frame (AppColors.night). */
+    html, body { margin: 0; background: #14111F; }
+
+    /* Install bar (docs/WEB_AND_IPHONE.md 4): in a browser only, on every
+       visit until the app is installed; ✕ hides it until the next visit. */
+    #install-bar, #install-guide {
+      position: fixed; left: 12px; right: 12px; z-index: 1000;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      display: none; box-sizing: border-box;
+      font: 16px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #FFFFFF; background: #1C1733;
+      border-radius: 16px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+    }
+    #install-bar { align-items: center; gap: 8px; padding: 8px 8px 8px 16px; }
+    #install-bar.shown, #install-guide.shown { display: flex; }
+    /* Only on the home screen: the app marks the page "away" while another
+       screen is open, so the bar never covers its controls
+       (lib/app/web_page_web.dart). */
+    body.away #install-bar, body.away #install-guide { display: none; }
+    #install-bar img { width: 32px; height: 32px; border-radius: 8px; }
+    #install-bar span { flex: 1; font-weight: 600; }
+    .install-action {
+      min-height: 48px; padding: 0 20px; border: 0; border-radius: 24px;
+      font: inherit; font-weight: 700; color: #1C1733; background: #F4B942;
+      cursor: pointer;
+    }
+    .install-close {
+      width: 48px; height: 48px; border: 0; border-radius: 24px;
+      font-size: 22px; color: #FFFFFF; background: transparent; cursor: pointer;
+    }
+    #install-guide { flex-direction: column; gap: 14px; padding: 20px; }
+    #install-guide strong { font-size: 18px; }
+    #install-guide ol { margin: 0; padding-left: 22px; }
+    #install-guide li { margin: 6px 0; }
+    #install-guide svg { width: 22px; height: 22px; vertical-align: -5px; margin: 0 2px; }
+    #install-guide .install-action { align-self: flex-end; }
+  </style>
+</head>
+<body>
+  <div id="install-bar" role="region" aria-label="Install">
+    <img src="icons/Icon-192.png" alt="">
+    <span data-text="title"></span>
+    <button class="install-action" data-text="install"></button>
+    <button class="install-close" aria-label="Close">✕</button>
+  </div>
+  <div id="install-guide" role="dialog" aria-modal="false">
+    <strong data-text="guideTitle"></strong>
+    <ol>
+      <li><span data-text="step1"></span>
+        <!-- iPhone's Share icon. -->
+        <svg class="apple" viewBox="0 0 24 24" fill="none" stroke="#F4B942" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12M8 7l4-4 4 4"/>
+          <path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>
+        </svg>
+        <!-- Android Chrome's ⋮ menu. -->
+        <svg class="android" viewBox="0 0 24 24" fill="#F4B942" aria-hidden="true">
+          <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
+        </svg>
+        <span data-text="menu"></span></li>
+      <li data-text="step2"></li>
+    </ol>
+    <button class="install-action" data-text="ok"></button>
+  </div>
+
+  <script>
+    // Ask the browser to keep this app's data even when space runs low
+    // (docs/WEB_AND_IPHONE.md 5). Asked on every visit: some browsers only
+    // grant it after the app has been used a while. Harmless if refused.
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  </script>
+  <script>
+    (() => {
+      // iPhones and iPads (an iPad can report itself as a Mac with touch).
+      const apple = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const android = /android/i.test(navigator.userAgent);
+      // The bar's texts. To add a language, add a second object and pick it
+      // by navigator.language (as for the app's own texts, lib/l10n).
+      const text = {
+        title: 'Play as an app', install: 'Install', ok: 'OK',
+        guideTitle: apple ? 'Add to Home Screen' : 'Add to Home screen', step1: 'Tap',
+        menu: apple ? 'Share' : 'the menu',
+        step2: apple ? 'Choose Add to Home Screen' : 'Choose Add to Home screen',
+      };
+      document.querySelectorAll('[data-text]').forEach((e) => {
+        e.textContent = text[e.dataset.text];
+      });
+      document.querySelector(apple ? '#install-guide .android' : '#install-guide .apple').remove();
+
+      const bar = document.getElementById('install-bar');
+      const guide = document.getElementById('install-guide');
+      // Already running as the installed app: no bar.
+      const installed = matchMedia('(display-mode: standalone)').matches ||
+          navigator.standalone === true;
+      const hide = () => { bar.classList.remove('shown'); guide.classList.remove('shown'); };
+      if (installed) return;
+
+      // Phones: always, on every visit. Computers: only when the browser
+      // offers its own install box.
+      if (apple || android) bar.classList.add('shown');
+      let prompt = null; // Chrome and Edge: the system's install box.
+      window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        prompt = event;
+        bar.classList.add('shown');
+      });
+      window.addEventListener('appinstalled', hide);
+
+      bar.querySelector('.install-action').addEventListener('click', async () => {
+        if (prompt) {
+          const shown = prompt;
+          prompt = null; // A box can be shown only once.
+          shown.prompt();
+          if ((await shown.userChoice).outcome === 'accepted') hide();
+        } else if (apple || android) {
+          // No system box (Safari never offers one): a two-step guide.
+          bar.classList.remove('shown');
+          guide.classList.add('shown');
+        } else {
+          hide();
+        }
+      });
+      guide.querySelector('.install-action').addEventListener('click', () => {
+        guide.classList.remove('shown');
+        bar.classList.add('shown');
+      });
+      bar.querySelector('.install-close').addEventListener('click', hide);
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
